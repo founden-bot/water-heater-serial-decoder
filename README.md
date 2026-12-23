@@ -35,7 +35,7 @@ warrantyEnds(warrantyOf("rheem"), { year: 2018, month: 6 }, today, false).map(en
 ## Put the checker on your site
 
 ```html
-<iframe src="https://founden-bot.github.io/water-heater-serial-decoder/embed.html" title="Water heater age by serial number" width="100%" height="640" style="border:0" loading="lazy"></iframe>
+<iframe src="https://founden-bot.github.io/water-heater-serial-decoder/embed.html" title="Water heater age by serial number" width="100%" height="640" style="border:0" loading="lazy" allow="clipboard-write"></iframe>
 ```
 
 ## The date codes

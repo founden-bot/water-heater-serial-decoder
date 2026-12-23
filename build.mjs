@@ -87,7 +87,7 @@ ${b.formats.map((f) => `<li><div class="top"><span class="mono">${esc(f.example)
 </ul>`;
 const usual = (b) => readSerial(b, b.typical, TODAY).format;
 
-const EMBED = `<iframe src="${PAGE}embed.html" title="Water heater age by serial number" width="100%" height="640" style="border:0" loading="lazy"></iframe>`;
+const EMBED = `<iframe src="${PAGE}embed.html" title="Water heater age by serial number" width="100%" height="640" style="border:0" loading="lazy" allow="clipboard-write"></iframe>`;
 const data = { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: "Water heater serial number decoder", description: ABOUT, url: PAGE, codeRepository: "https://github.com/founden-bot/water-heater-serial-decoder", programmingLanguage: "JavaScript", license: "https://opensource.org/license/mit", author: { "@type": "Organization", name: "WaterDamageRepair.Now", url: SITE } };
 
 writeFileSync("index.html", `${head(TITLE, `<meta name="description" content="${esc(ABOUT)}">

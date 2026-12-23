@@ -260,7 +260,7 @@ export const STORE_BRANDS = [
 export const STORE_BRAND_COUNT = STORE_BRANDS.reduce((n, b) => n + b.names.length, 0);
 /** What a serial of this brand says. The first of the brand's formats that gives a date up to `today` answers. */
 export function readSerial(brand, typed, today) {
-    const text = typed.toUpperCase().replace(/[\u2013\u2014]/g, "-").replace(/\s+/g, " ").trim().replace(/^(SERIAL|S\/N|SN)( ?(NO|NUMBER|#))?[.:# ]+/, "");
+    const text = typed.toUpperCase().replace(/[–\u2014]/g, "-").replace(/\s+/g, " ").trim().replace(/^(SERIAL|S\/N|SN)( ?(NO|NUMBER|#))?[.:# ]+/, "");
     const flat = text.replace(/[^A-Z0-9]/g, "");
     if (flat.length < 4)
         return { kind: "unread", why: "short" };

@@ -12,7 +12,7 @@ let chosen = null;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const choose = (code, name) => {
   chosen = { code, name };
-  for (const b of document.querySelectorAll("[data-brand]")) b.setAttribute("aria-pressed", String(b.dataset.brand === name));
+  for (const b of document.querySelectorAll("button[data-brand]")) b.setAttribute("aria-pressed", String(b.dataset.brand === name));
   serial.placeholder = heaterBrand(code).typical;
   if (serial.value.trim()) answer();
 };

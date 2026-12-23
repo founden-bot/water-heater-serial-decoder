@@ -120,7 +120,7 @@ ${STORE_BRANDS.map(({ code, names }) => `<li><a href="${code}.html">${esc(HEATER
 <p>For six makers the checker also says when the warranty ends, counted the way the maker counts it: ${MAKER_WARRANTIES.map((m) => `<a href="${m.slug}-warranty.html">${esc(m.name)}</a>`).join(", ")}.</p>
 <h2>Put the checker on your own site</h2>
 <p>Home inspectors, plumbers and property managers can use it free. It sets no cookie and sends the serial number nowhere. Its last button copies one sentence for an inspection report.</p>
-<pre>${esc(EMBED)}</pre>
+<pre tabindex="0" role="region" aria-label="Code for your own site">${esc(EMBED)}</pre>
 <p>Or take the code: <a href="https://github.com/founden-bot/water-heater-serial-decoder">decoder.js on GitHub</a>, MIT licence, no dependencies, with every charted serial number as a test.</p>
 <h2>Where the codes come from</h2>
 <p>InterNACHI's dating chart, Energy Trust of Oregon's decoder for contractors, the Building Intelligence Center's page for each brand, and the makers' own pages, read on December 23, 2026. A code is here only where a chart shows a serial number of it. Where one can mean two dates, the checker says both or gives the year alone.</p>
@@ -211,6 +211,7 @@ ${m.terms.map((t) => `<li><p class="strong">${esc(t.heater)}</p><p>${tankless ||
 writeFileSync("embed.html", `${head("Water heater age by serial number", `<meta name="robots" content="noindex">\n<link rel="canonical" href="${PAGE}">\n`)}
 <body>
 <main>
+<h1 class="small">How old is your water heater?</h1>
 ${checker}
 <p class="quiet"><a href="${SITE}/plumbing#water-heater" target="_blank" rel="noopener">What a repair or a new heater costs</a>. Checker by <a href="${PAGE}" target="_blank" rel="noopener">WaterDamageRepair.Now</a>, free to use.</p>
 </main>

@@ -1,5 +1,5 @@
 // The age checker on index.html and embed.html. The serial number is read here, in the browser: it is never sent or kept.
-import { BAND_WORDS, HEATER_BRANDS, STORE_BRANDS, ageBand, ageWords, heaterBrand, madeWords, monthsOld, readSerial } from "./decoder.js";
+import { BAND_WORDS, HEATER_BRANDS, STORE_BRANDS, ageBand, ageWords, heaterBrand, madeWords, monthsOld, readSerial, reportLine } from "./decoder.js";
 import { countedWords, endWords, warrantyEnds, warrantyOf, warrantyVerdict } from "./warranty.js";
 
 const form = document.querySelector("#checker"), result = document.querySelector("#result"), serial = document.querySelector("#serial");
@@ -51,7 +51,12 @@ function answer() {
     for (const e of ends) { const li = el("li"); li.append(el("span", null, `${e.years}-year ${read.tankless ? "heat exchanger" : "tank"} warranty`), el("span", e.ended ? "over" : "runs", endWords(e))); rows.append(li); }
     warranty.push(el("p", "band", warrantyVerdict(ends)), rows, el("p", "quiet", `${countedWords(maker)} Only ${maker.name} can say for sure: ${[maker.check === maker.name ? "" : maker.check, maker.phone].filter(Boolean).join(", ")}.`));
   }
-  result.append(...made, ...(warrantyFirst ? [...warranty, el("p", "quiet", read.format.how)] : [...age, ...warranty]));
+  const copy = el("button", "copy", "Copy for a report"), line = reportLine(chosen.name, serial.value, read.dates, today, !!read.tankless);
+  copy.type = "button";
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(line); copy.textContent = "Copied"; } catch { copy.replaceWith(el("p", "quiet", line)); }
+  });
+  result.append(...made, ...(warrantyFirst ? [...warranty, el("p", "quiet", read.format.how)] : [...age, ...warranty]), copy);
 }
 form.addEventListener("submit", (e) => { e.preventDefault(); answer(); });
 const asked = only ?? new URLSearchParams(location.search).get("brand");

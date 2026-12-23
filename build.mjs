@@ -119,7 +119,7 @@ ${STORE_BRANDS.map(({ code, names }) => `<li><a href="${code}.html">${esc(HEATER
 <h2>When its warranty ends</h2>
 <p>For six makers the checker also says when the warranty ends, counted the way the maker counts it: ${MAKER_WARRANTIES.map((m) => `<a href="${m.slug}-warranty.html">${esc(m.name)}</a>`).join(", ")}.</p>
 <h2>Put the checker on your own site</h2>
-<p>Home inspectors, plumbers and property managers can use it free. It sets no cookie and sends the serial number nowhere.</p>
+<p>Home inspectors, plumbers and property managers can use it free. It sets no cookie and sends the serial number nowhere. Its last button copies one sentence for an inspection report.</p>
 <pre>${esc(EMBED)}</pre>
 <p>Or take the code: <a href="https://github.com/founden-bot/water-heater-serial-decoder">decoder.js on GitHub</a>, MIT licence, no dependencies, with every charted serial number as a test.</p>
 <h2>Where the codes come from</h2>

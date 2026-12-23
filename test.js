@@ -1,7 +1,7 @@
 // Every serial number the published charts print, with the date they give it. Run: node --test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { heaterBrand, madeWords, readSerial, ageWords } from "./decoder.js";
+import { heaterBrand, madeWords, readSerial, ageWords, reportLine } from "./decoder.js";
 
 const TODAY = { year: 2026, month: 12 };
 const read = (brand, serial, today = TODAY) => {
@@ -49,4 +49,5 @@ test("still runs in the month it ends", () => {
   assert.equal(warrantyEnds(makerWarranty("state"), { year: 2020, month: 12 }, TODAY, false)[0].ended, false);
   assert.equal(warrantyEnds(makerWarranty("state"), { year: 2020, month: 11 }, TODAY, false)[0].ended, true);
 });
+test("one sentence for a report", () => assert.equal(reportLine("Rheem", " rhln0618534307 ", [{ year: 2018, month: 6 }], TODAY, false), "Rheem water heater, serial number RHLN0618534307: made in June 2018, 8 years old. Tank water heaters usually last 6 to 12 years (InterNACHI)."));
 test("no years for a maker whose form was not read", () => assert.equal(warrantyOf("kenmore"), undefined));

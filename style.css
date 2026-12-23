@@ -34,3 +34,4 @@ footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 20px 0 40
 .years { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } .years b { width: 3.4em; }
 a.pill { display: inline-flex; align-items: center; text-decoration: none; }
 .ends { list-style: none; padding: 0; margin: 8px 0; } .ends li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 6px 0; border-top: 1px solid var(--line); } .ends .runs { font-weight: 600; }
+.copy { font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 0 14px; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--blue); cursor: pointer; }

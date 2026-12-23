@@ -288,6 +288,11 @@ export function ageWords(date, today) {
         return madeMonth(date) ? "under a year old" : "about a year old at most";
     return `${madeMonth(date) ? "" : "about "}${years} ${years === 1 ? "year" : "years"} old`;
 }
+/** One sentence a home inspector can paste into a report: the brand, the serial number, the date it gives, and how long heaters last. */
+export function reportLine(name, serial, dates, today, tankless) {
+    const age = dates.map((d) => ageWords(d, today)).join(" or ").replace(" years old or ", " or ");
+    return `${name} water heater, serial number ${serial.trim().toUpperCase()}: made in ${dates.map(madeWords).join(" or ")}, ${age}. ${tankless ? "Gas tankless water heaters last up to 20 years (Amica)." : "Tank water heaters usually last 6 to 12 years (InterNACHI)."}`;
+}
 /**
  * Where an age stands in a heater's life. A tank: 6 to 12 years (InterNACHI), leaks much more likely from year 5 and three quarters
  * failed before 12 (Connecticut Insurance Department), a replacement worth considering past 10 (ENERGY STAR). A tankless one: 10

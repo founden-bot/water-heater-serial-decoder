@@ -103,7 +103,7 @@ writeFileSync("index.html", `${head(TITLE, `<meta name="description" content="${
 <h1>How old is your water heater?</h1>
 <p>Its serial number holds the month it was made. Pick the brand, type the number and read its age.</p>
 ${checker}
-<p>Past 10 years, or leaking? ${next("/plumbing", "What a repair or a new heater costs, and a plumber's number")}, for US homes.</p>
+<p>Past 10 years, or leaking? ${next("/plumbing#water-heater", "What a repair or a new heater costs, and a plumber's number")}, for US homes.</p>
 <h2>Every brand's date code</h2>
 <p>The usual serial number of each brand and its date. A brand's own page has its other codes and a chart of its years.</p>
 <ul class="code">
@@ -148,7 +148,7 @@ for (const b of HEATER_BRANDS) {
 <h1>How old is your ${esc(b.name)} water heater?</h1>
 <p>Its serial number holds the date it was made. ${esc(b.typical)}, for one, is ${esc(made(b, b.typical))}.</p>
 ${oneBrand(b)}
-<p>Past 10 years, or leaking? ${next("/plumbing", "What a repair or a new heater costs, and a plumber's number")}, for US homes.${warrantyPage(b.slug) ? ` Still young? <a href="${warrantyPage(b.slug)}">How the ${esc(b.name)} warranty works</a>.` : ""}</p>
+<p>Past 10 years, or leaking? ${next("/plumbing#water-heater", "What a repair or a new heater costs, and a plumber's number")}, for US homes.${warrantyPage(b.slug) ? ` Still young? <a href="${warrantyPage(b.slug)}">How the ${esc(b.name)} warranty works</a>.` : ""}</p>
 <h2>How to read ${esc(the(b.name))} serial number</h2>
 ${codes(b)}
 ${storesOf(b.slug).length ? `<p>The same codes are on ${esc(list(storesOf(b.slug)))}.</p>` : ""}
@@ -185,7 +185,7 @@ for (const m of MAKER_WARRANTIES) {
 <h1>Is your ${esc(m.name)} water heater still under warranty?</h1>
 <p>Its serial number says when it was made, and ${esc(m.name)}'s own form says how many years it is covered. This is not ${esc(m.name)}.</p>
 ${oneBrand(brand, "Check it")}
-<p>Warranty over? ${next("/plumbing", "What a repair or a new heater costs, and a plumber's number")}, for US homes.</p>
+<p>Warranty over? ${next("/plumbing#water-heater", "What a repair or a new heater costs, and a plumber's number")}, for US homes.</p>
 <h2>How the ${esc(m.name)} warranty counts</h2>
 <p>${esc(countedWords(m))}</p>
 <p>${esc(example)}</p>
@@ -212,7 +212,7 @@ writeFileSync("embed.html", `${head("Water heater age by serial number", `<meta 
 <body>
 <main>
 ${checker}
-<p class="quiet"><a href="${SITE}/plumbing" target="_blank" rel="noopener">What a repair or a new heater costs</a>. Checker by <a href="${PAGE}" target="_blank" rel="noopener">WaterDamageRepair.Now</a>, free to use.</p>
+<p class="quiet"><a href="${SITE}/plumbing#water-heater" target="_blank" rel="noopener">What a repair or a new heater costs</a>. Checker by <a href="${PAGE}" target="_blank" rel="noopener">WaterDamageRepair.Now</a>, free to use.</p>
 </main>
 <script type="module" src="tool.js"></script>
 </body>

@@ -3,6 +3,7 @@ import { BAND_WORDS, HEATER_BRANDS, STORE_BRANDS, ageBand, ageWords, heaterBrand
 
 const form = document.querySelector("#checker"), result = document.querySelector("#result"), serial = document.querySelector("#serial");
 const brands = document.querySelector("#brands"), store = document.querySelector("#store"), stores = document.querySelector("#stores");
+const only = document.body.dataset.brand; // a page about one brand asks for the serial number alone
 const NAMES = STORE_BRANDS.flatMap(({ code, names }) => names.map((name) => ({ name, code }))).sort((a, b) => a.name.localeCompare(b.name));
 let chosen = null;
 
@@ -19,8 +20,8 @@ const pill = (code, name) => {
   b.addEventListener("click", () => choose(code, name));
   return b;
 };
-for (const b of [...HEATER_BRANDS].sort((a, b) => a.name.localeCompare(b.name))) brands.append(pill(b.slug, b.name));
-store.addEventListener("input", () => {
+if (brands) for (const b of [...HEATER_BRANDS].sort((a, b) => a.name.localeCompare(b.name))) brands.append(pill(b.slug, b.name));
+store?.addEventListener("input", () => {
   const q = store.value.trim().toLowerCase();
   stores.replaceChildren(...(q ? NAMES.filter((n) => n.name.toLowerCase().includes(q)).slice(0, 8).map((n) => pill(n.code, n.name)) : []));
   if (q && !stores.children.length) stores.append(el("span", "quiet", "Not in the list. Its label often names the maker."));
@@ -41,5 +42,5 @@ function answer() {
     el("p", "strong", read.dates.map((d) => ageWords(d, today)).join(", or ")), el("p", "band", band.title), el("p", null, band.body), el("p", "quiet", read.format.how));
 }
 form.addEventListener("submit", (e) => { e.preventDefault(); answer(); });
-const asked = new URLSearchParams(location.search).get("brand") ?? location.hash.slice(1);
+const asked = only ?? new URLSearchParams(location.search).get("brand");
 if (heaterBrand(asked)) choose(asked, heaterBrand(asked).name);

@@ -1,4 +1,4 @@
-// Writes index.html, embed.html, README.md and sitemap.xml from decoder.js, so the pages and the code can never disagree. Run: node build.mjs
+// Writes index.html, a page per brand, embed.html, README.md and sitemap.xml from decoder.js, so the pages and the code can never disagree. Run: node build.mjs
 import { writeFileSync } from "node:fs";
 import { HEATER_BRANDS, STORE_BRANDS, STORE_BRAND_COUNT, bradfordYears, geYears, madeWords, monthLetters, readSerial, rinnaiYears } from "./decoder.js";
 
@@ -28,6 +28,12 @@ const checker = `<form id="checker" class="card" autocomplete="off">
   <div class="row"><input id="serial" type="text" autocapitalize="characters" spellcheck="false" placeholder="RHLN0106534307"><button type="submit">Show its age</button></div>
   <div id="result" aria-live="polite" hidden></div>
 </form>`;
+const oneBrand = (b) => `<form id="checker" class="card" autocomplete="off">
+  <label for="serial">The serial number on its label, with its letters. It stays in your browser.</label>
+  <div class="row"><input id="serial" type="text" autocapitalize="characters" spellcheck="false" placeholder="${esc(b.typical)}"><button type="submit">Show its age</button></div>
+  <div id="result" aria-live="polite" hidden></div>
+  <p class="quiet">Another brand? <a href="index.html">Check any of ${HEATER_BRANDS.length} brands</a></p>
+</form>`;
 const next = (path, words) => `<a href="${SITE}${path}">${words}</a>`;
 const head = (title, extra = "") => `<!doctype html>
 <html lang="en-US">
@@ -47,14 +53,38 @@ const charts = (b) => {
   return (c.years ? letterGrid(`${b.name} year letters (the ${c.order[1]} letter)`, c.years.map((y) => [y.letter, [...y.years].reverse().join(", ")])) + "\n" : "")
     + letterGrid(c.years ? `${b.name} month letters (the ${c.order[0]} letter)` : `${b.name} month letters`, months);
 };
-const section = (b) => `<section id="${b.slug}">
-<h2>${esc(b.name)} water heater age</h2>
-<ul class="code">
+/** What a serial number of each year starts with, for the brands that write the year in digits. A row is printed only if the decoder reads that year in it. */
+const YEAR_CODES = {
+  "month-year": { show: (y) => `01${y} to 12${y}`, note: "The four digits after the letters: month, then year. Where one more letter stands right before the digits, the first two can be the week instead." },
+  "year-week": { show: (y) => `${y}01 to ${y}52`, note: "The first four digits: year, then week." },
+  "letter-year": { show: (y) => `A${y} to M${y}` },
+  "full-year": { show: (y, full) => `${full}.01 to ${full}.12`, note: "The year in full, a point, then the month." },
+  "after-c": { show: (y) => `${y}, then the month`, note: "The two digits after the four digits and the letter." },
+};
+const smith = [["letter-year", 2000, 2007, (y) => `E${y}A135491`], ["year-week", 2009, 2026, (y) => `${y}36111786352`]];
+const rheem = [["month-year", 2000, 2026, (y) => `RHLN06${y}534307`]];
+const YEARS = {
+  rheem, ruud: rheem, richmond: rheem, "a-o-smith": smith, state: smith, reliance: smith,
+  american: [["year-week", 2000, 2026, (y) => `${y}24115263020`]], whirlpool: [["year-week", 2000, 2026, (y) => `${y}28104380`]],
+  kenmore: [["year-week", 2009, 2026, (y) => `${y}10A002243`]], takagi: [["year-week", 2009, 2026, (y) => `${y}14E000453`]],
+  noritz: [["full-year", 2004, 2026, (y, full) => `${full}.06-004472`]], navien: [["after-c", 2010, 2026, (y) => `7414C${y}X1771143`]],
+};
+const yearGrid = (b) => {
+  const parts = YEARS[b.slug];
+  if (!parts) return "";
+  const rows = parts.flatMap(([kind, from, to, sample]) => Array.from({ length: to - from + 1 }, (_, i) => from + i).map((full) => {
+    const yy = String(full).slice(2), serial = sample(yy, full), read = readSerial(b, serial, TODAY);
+    if (read.kind !== "made" || read.dates.some((d) => d.year !== full)) throw new Error(`${b.slug} ${serial} does not read as ${full}`);
+    return [full, YEAR_CODES[kind].show(yy, full)];
+  })).reverse();
+  return `<h2>${esc(b.name)} serial numbers by year</h2>
+<p>${esc(YEAR_CODES[parts.at(-1)[0]].note)}${parts.length > 1 ? " Until about 2008 a letter was the month, with the year right behind it. Tanks from 2008 can carry either." : ""}</p>
+<div class="letters years">${rows.map(([y, w]) => `<div><b>${y}</b>${esc(w)}</div>`).join("")}</div>`;
+};
+const codes = (b) => `<ul class="code">
 ${b.formats.map((f) => `<li><div class="top"><span class="mono">${esc(f.example)}</span><span>${esc(made(b, f.example))}</span></div><p class="quiet">${esc(f.when)}</p><p>${esc(f.how)}</p></li>`).join("\n")}
-</ul>
-${storesOf(b.slug).length ? `<p class="quiet">Also on ${esc(list(storesOf(b.slug)))}.</p>` : ""}
-${charts(b)}
-</section>`;
+</ul>`;
+const usual = (b) => readSerial(b, b.typical, TODAY).format;
 
 const EMBED = `<iframe src="${PAGE}embed.html" title="Water heater age by serial number" width="100%" height="640" style="border:0" loading="lazy"></iframe>`;
 const data = { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: "Water heater serial number decoder", description: ABOUT, url: PAGE, codeRepository: "https://github.com/founden-bot/water-heater-serial-decoder", programmingLanguage: "JavaScript", license: "https://opensource.org/license/mit", author: { "@type": "Organization", name: "WaterDamageRepair.Now", url: SITE } };
@@ -74,9 +104,15 @@ writeFileSync("index.html", `${head(TITLE, `<meta name="description" content="${
 ${checker}
 <p>Past 10 years, or leaking? ${next("/plumbing", "What a repair or a new heater costs, and a plumber's number")}, for US homes.</p>
 <h2>Every brand's date code</h2>
-<p>An example of each kind of serial number, the date it gives, and how to read it by hand.</p>
-<p class="pills">${HEATER_BRANDS.map((b) => `<a class="pill" href="#${b.slug}">${esc(b.name)}</a>`).join(" ")}</p>
-${HEATER_BRANDS.map(section).join("\n")}
+<p>The usual serial number of each brand and its date. A brand's own page has its other codes and a chart of its years.</p>
+<ul class="code">
+${HEATER_BRANDS.map((b) => `<li><div class="top"><a href="${b.slug}.html">${esc(b.name)} water heater age</a><span>${esc(made(b, b.typical))}</span></div><p class="mono">${esc(b.typical)}</p><p>${esc(usual(b).how)}</p></li>`).join("\n")}
+</ul>
+<h3>Store brands</h3>
+<p>These names were built by a maker above, and carry its code.</p>
+<ul class="code">
+${STORE_BRANDS.map(({ code, names }) => `<li><a href="${code}.html">${esc(HEATER_BRANDS.find((b) => b.slug === code).name)}</a><p>${esc(list(names))}</p></li>`).join("\n")}
+</ul>
 <h2>How long a water heater lasts</h2>
 <p>A tank usually lasts 6 to 12 years (InterNACHI). Leaks get much more likely from year five, and three out of four fail before they are 12 (Connecticut Insurance Department). A gas tankless heater can reach 20 years with a yearly service (Amica).</p>
 <p>${next("/tools/water-heater-warranty", "See when the maker's warranty ends")}, from the same serial number.</p>
@@ -93,6 +129,41 @@ ${HEATER_BRANDS.map(section).join("\n")}
 </html>
 `);
 
+const WARRANTY = ["rheem", "bradford-white", "a-o-smith", "state", "rinnai", "navien"];
+const the = (name) => (/^[AEIO]/.test(name) ? "an" : "a") + " " + name;
+for (const b of HEATER_BRANDS) {
+  const title = `${b.name} Water Heater Age by Serial Number: Date Code Chart`;
+  const about = `Type the serial number and see when your ${b.name} water heater was made. ${b.typical} is ${made(b, b.typical)}. Every ${b.name} date code, with a chart. Free.`;
+  writeFileSync(`${b.slug}.html`, `${head(title, `<meta name="description" content="${esc(about)}">
+<link rel="canonical" href="${PAGE}${b.slug}.html">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(about)}">
+<meta property="og:url" content="${PAGE}${b.slug}.html">
+`)}
+<body data-brand="${b.slug}">
+<header><div class="in"><img src="icon.svg" alt="" width="28" height="28"><a class="home" href="index.html">Water heater serial number decoder</a></div></header>
+<main>
+<h1>How old is your ${esc(b.name)} water heater?</h1>
+<p>Its serial number holds the date it was made. ${esc(b.typical)}, for one, is ${esc(made(b, b.typical))}.</p>
+${oneBrand(b)}
+<p>Past 10 years, or leaking? ${next("/plumbing", "What a repair or a new heater costs, and a plumber's number")}, for US homes.${WARRANTY.includes(b.slug) ? ` Still young? ${next(`/tools/water-heater-warranty/${b.slug}`, `See when ${b.name}'s warranty ends`)}.` : ""}</p>
+<h2>How to read ${esc(the(b.name))} serial number</h2>
+${codes(b)}
+${storesOf(b.slug).length ? `<p>The same codes are on ${esc(list(storesOf(b.slug)))}.</p>` : ""}
+${yearGrid(b)}
+${charts(b)}
+<h2>Where the number is</h2>
+<p>On the ${b.formats.every((f) => f.tankless) ? "label on the side of the unit" : "large label on the side of the tank"}, on the line marked Serial. The line marked Model holds no date. If the label also prints a date, trust the printed one.</p>
+<h2>Other brands</h2>
+<p class="pills">${HEATER_BRANDS.filter((o) => o !== b).map((o) => `<a class="pill" href="${o.slug}.html">${esc(o.name)}</a>`).join(" ")}</p>
+</main>
+<footer><div class="in">Made by <a href="${SITE}">WaterDamageRepair.Now</a>, a guide to what home water damage costs. It is not connected with ${esc(b.name)}, and may earn money when a visitor to its site calls a plumber. Codes read on December 23, 2026, from InterNACHI, Energy Trust of Oregon, the Building Intelligence Center and the makers.</div></footer>
+<script type="module" src="tool.js"></script>
+</body>
+</html>
+`);
+}
+
 writeFileSync("embed.html", `${head("Water heater age by serial number", `<meta name="robots" content="noindex">\n<link rel="canonical" href="${PAGE}">\n`)}
 <body>
 <main>
@@ -104,7 +175,7 @@ ${checker}
 </html>
 `);
 
-writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${PAGE}</loc><lastmod>${now.toISOString().slice(0, 10)}</lastmod></url></urlset>\n`);
+writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["", ...HEATER_BRANDS.map((b) => `${b.slug}.html`)].map((p) => `<url><loc>${PAGE}${p}</loc><lastmod>${now.toISOString().slice(0, 10)}</lastmod></url>`).join("")}</urlset>\n`);
 
 const mdLetters = (b) => {
   const c = LETTERS[b.slug];
@@ -143,7 +214,7 @@ ${EMBED}
 
 ## The date codes
 
-${HEATER_BRANDS.map((b) => `### ${b.name}
+${HEATER_BRANDS.map((b) => `### [${b.name}](${PAGE}${b.slug}.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|

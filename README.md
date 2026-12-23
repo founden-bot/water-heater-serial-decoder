@@ -29,7 +29,7 @@ if (answer.kind === "made") {
 
 ## The date codes
 
-### Rheem
+### [Rheem](https://founden-bot.github.io/water-heater-serial-decoder/rheem.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
@@ -39,7 +39,7 @@ if (answer.kind === "made") {
 
 Also on Cimarron, Citation, Hotpoint, Intertherm, Mainstream, Marathon, Miller, Montgomery Ward, Professional, Vanguard, Vista Therm and Western Auto.
 
-### A. O. Smith
+### [A. O. Smith](https://founden-bot.github.io/water-heater-serial-decoder/a-o-smith.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Month letters: A January, B February, C March, D April, E May, F June, G July, H
 
 Also on Glascote, National and Perma-Glas.
 
-### Bradford White
+### [Bradford White](https://founden-bot.github.io/water-heater-serial-decoder/bradford-white.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Month letters (the second letter): A January, B February, C March, D April, E Ma
 
 Also on Jetglas.
 
-### State
+### [State](https://founden-bot.github.io/water-heater-serial-decoder/state.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
@@ -79,13 +79,13 @@ Month letters: A January, B February, C March, D April, E May, F June, G July, H
 
 Also on Ambassador, Barnett, Crosley, Energy Stretcher, Hardware House, Mission, Patriot, Penfield, President, Regency, Thermo-King and Top-Line.
 
-### Whirlpool
+### [Whirlpool](https://founden-bot.github.io/water-heater-serial-decoder/whirlpool.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
 | `0128104380` | July 2001 | All years | The first two digits are the year, the next two the week. |
 
-### American
+### [American](https://founden-bot.github.io/water-heater-serial-decoder/american.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
@@ -94,7 +94,7 @@ Also on Ambassador, Barnett, Crosley, Energy Stretcher, Hardware House, Mission,
 
 Also on American Hardware, Apex, Aqua Temp, Aquamatic, Best, Champion, Craftmaster, De-Limer, Deluxe, Eagle, Envirotemp, Four Most, Hotmaster, Hotstream, King-Kleen, King-Line, Mor-Flo, Neptune, Penguin, Premier Plus, Prestige, ProLine, Quaker, Quick-Flo, Raywall, Revere, Riviera, Sands, Sentinel, Shamrock, Special Deluxe, Super Eagle, Super-Flo, Supreme, Sure-Fire, Thoro-Clean, Tru-Test, U.S. Craftmaster, U.S. Supply and XCL Energy Saver.
 
-### GE
+### [GE](https://founden-bot.github.io/water-heater-serial-decoder/ge.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
@@ -107,7 +107,7 @@ Year letters (the second letter): A 2025/2013/2001, D 2026/2014/2002, F 2015/200
 
 Month letters (the first letter): A January, D February, F March, G April, H May, L June, M July, R August, S September, T October, V November, Z December.
 
-### Reliance
+### [Reliance](https://founden-bot.github.io/water-heater-serial-decoder/reliance.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
@@ -117,14 +117,14 @@ Month letters (the first letter): A January, D February, F March, G April, H May
 
 Month letters: A January, B February, C March, D April, E May, F June, G July, H August, J September, K October, L November, M December.
 
-### Kenmore
+### [Kenmore](https://founden-bot.github.io/water-heater-serial-decoder/kenmore.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
 | `J06A059461` | September 2006 | Built by A. O. Smith, until about 2008 | The letter is the month, the two digits after it the year. |
 | `800423049` | January 1980 | Most others | The first two digits are the year, the next two the week. Skip a letter in front. |
 
-### Rinnai
+### [Rinnai](https://founden-bot.github.io/water-heater-serial-decoder/rinnai.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
@@ -135,14 +135,14 @@ Year letters (the first letter): A 2009, B 2010, C 2011, D 2012, E 2013, F 2014,
 
 Month letters (the second letter): A January, B February, C March, D April, E May, F June, G July, H August, J September, K October, L November, M December.
 
-### Navien
+### [Navien](https://founden-bot.github.io/water-heater-serial-decoder/navien.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
 | `7414C14X1771143` | October 2014 | Most units | Skip the four digits and the letter. Then come two digits of the year, one of the month and two of the day. X, Y and Z are October to December. |
 | `9262-20081208-1027` | December 2008 | First units, about 2008 | The year stands in full after the first dash, then the month and day. |
 
-### Ruud
+### [Ruud](https://founden-bot.github.io/water-heater-serial-decoder/ruud.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
@@ -150,7 +150,7 @@ Month letters (the second letter): A January, B February, C March, D April, E Ma
 | `RU0804B10488` | August 2004 | Most tanks | Skip the letters. The first two digits are the month, the next two the year. |
 | `A141511869` | April 2015 | Tanks with a factory letter, such as M or A | After the letters come the week and the year. Some factories put the month there, so with 01 to 12 only the year is sure. |
 
-### Richmond
+### [Richmond](https://founden-bot.github.io/water-heater-serial-decoder/richmond.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
@@ -158,13 +158,13 @@ Month letters (the second letter): A January, B February, C March, D April, E Ma
 | `RHNG0804P000036` | August 2004 | Most tanks | Skip the letters. The first two digits are the month, the next two the year. |
 | `A141511869` | April 2015 | Tanks with a factory letter, such as M or A | After the letters come the week and the year. Some factories put the month there, so with 01 to 12 only the year is sure. |
 
-### Noritz
+### [Noritz](https://founden-bot.github.io/water-heater-serial-decoder/noritz.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|
 | `2005.06-004472` | June 2005 | Tankless heaters | The year in full, a point, then the month. |
 
-### Takagi
+### [Takagi](https://founden-bot.github.io/water-heater-serial-decoder/takagi.html)
 
 | Example | Made in | Used | How to read it |
 |---|---|---|---|

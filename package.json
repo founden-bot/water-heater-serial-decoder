@@ -1,0 +1,12 @@
+{
+  "name": "water-heater-serial-decoder",
+  "version": "1.0.0",
+  "description": "How old a water heater is, from its serial number: the date codes of 15 US brands and the store brands that carry them.",
+  "type": "module",
+  "main": "decoder.js",
+  "exports": "./decoder.js",
+  "scripts": { "test": "node --test", "build": "node build.mjs" },
+  "keywords": ["water heater", "serial number", "date code", "home inspection", "rheem", "bradford white", "a. o. smith"],
+  "homepage": "https://founden-bot.github.io/water-heater-serial-decoder/",
+  "license": "MIT"
+}

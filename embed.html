@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water heater age by serial number</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://founden-bot.github.io/water-heater-serial-decoder/">
+</head>
+<body>
+<main>
+<form id="checker" class="card" autocomplete="off">
+  <p class="strong">1. Which brand is on the heater?</p>
+  <div id="brands" class="pills"></div>
+  <label for="store">A store brand? Type its name</label>
+  <input id="store" type="text" placeholder="Hotpoint">
+  <div id="stores" class="pills"></div>
+  <p class="strong">2. Its serial number, from the label on the side</p>
+  <label for="serial">Serial number, with its letters. It stays in your browser.</label>
+  <div class="row"><input id="serial" type="text" autocapitalize="characters" spellcheck="false" placeholder="RHLN0106534307"><button type="submit">Show its age</button></div>
+  <div id="result" aria-live="polite" hidden></div>
+</form>
+<p class="quiet"><a href="https://waterdamagerepair.now/plumbing" target="_blank" rel="noopener">What a repair or a new heater costs</a>. Checker by <a href="https://founden-bot.github.io/water-heater-serial-decoder/" target="_blank" rel="noopener">WaterDamageRepair.Now</a>, free to use.</p>
+</main>
+<script type="module" src="tool.js"></script>
+</body>
+</html>

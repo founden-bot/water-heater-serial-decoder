@@ -1,0 +1,160 @@
+// Writes index.html, embed.html, README.md and sitemap.xml from decoder.js, so the pages and the code can never disagree. Run: node build.mjs
+import { writeFileSync } from "node:fs";
+import { HEATER_BRANDS, STORE_BRANDS, STORE_BRAND_COUNT, bradfordYears, geYears, madeWords, monthLetters, readSerial, rinnaiYears } from "./decoder.js";
+
+const now = new Date(), TODAY = { year: now.getFullYear(), month: now.getMonth() + 1 };
+const PAGE = "https://founden-bot.github.io/water-heater-serial-decoder/", SITE = "https://waterdamagerepair.now";
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const made = (brand, serial) => readSerial(brand, serial, TODAY).dates?.map(madeWords).join(" or ") ?? "";
+const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`);
+const storesOf = (slug) => STORE_BRANDS.find((s) => s.code === slug)?.names ?? [];
+const LETTERS = {
+  "a-o-smith": { months: "common" }, state: { months: "common" }, reliance: { months: "common" },
+  "bradford-white": { months: "common", years: bradfordYears(TODAY), order: ["second", "first"] },
+  rinnai: { months: "common", years: rinnaiYears(TODAY), order: ["second", "first"] },
+  ge: { months: "ge", years: geYears(TODAY), order: ["first", "second"] },
+};
+const TITLE = `Water Heater Age by Serial Number: Decoder for ${HEATER_BRANDS.length} Brands`;
+const ABOUT = `Type the serial number of a Rheem, Bradford White, A. O. Smith, GE or other water heater and see the month it was made. Date code charts for ${HEATER_BRANDS.length} brands and ${STORE_BRAND_COUNT} store brands. Free, open source.`;
+
+const checker = `<form id="checker" class="card" autocomplete="off">
+  <p class="strong">1. Which brand is on the heater?</p>
+  <div id="brands" class="pills"></div>
+  <label for="store">A store brand? Type its name</label>
+  <input id="store" type="text" placeholder="Hotpoint">
+  <div id="stores" class="pills"></div>
+  <p class="strong">2. Its serial number, from the label on the side</p>
+  <label for="serial">Serial number, with its letters. It stays in your browser.</label>
+  <div class="row"><input id="serial" type="text" autocapitalize="characters" spellcheck="false" placeholder="RHLN0106534307"><button type="submit">Show its age</button></div>
+  <div id="result" aria-live="polite" hidden></div>
+</form>`;
+const next = (path, words) => `<a href="${SITE}${path}">${words}</a>`;
+const head = (title, extra = "") => `<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+${extra}</head>`;
+
+const letterGrid = (title, items) => `<h3>${esc(title)}</h3>\n<div class="letters">${items.map(([l, w]) => `<div><b>${l}</b>${esc(w)}</div>`).join("")}</div>`;
+const charts = (b) => {
+  const c = LETTERS[b.slug];
+  if (!c) return "";
+  const months = monthLetters(c.months).map((m) => [m.letter, m.month]);
+  return (c.years ? letterGrid(`${b.name} year letters (the ${c.order[1]} letter)`, c.years.map((y) => [y.letter, [...y.years].reverse().join(", ")])) + "\n" : "")
+    + letterGrid(c.years ? `${b.name} month letters (the ${c.order[0]} letter)` : `${b.name} month letters`, months);
+};
+const section = (b) => `<section id="${b.slug}">
+<h2>${esc(b.name)} water heater age</h2>
+<ul class="code">
+${b.formats.map((f) => `<li><div class="top"><span class="mono">${esc(f.example)}</span><span>${esc(made(b, f.example))}</span></div><p class="quiet">${esc(f.when)}</p><p>${esc(f.how)}</p></li>`).join("\n")}
+</ul>
+${storesOf(b.slug).length ? `<p class="quiet">Also on ${esc(list(storesOf(b.slug)))}.</p>` : ""}
+${charts(b)}
+</section>`;
+
+const EMBED = `<iframe src="${PAGE}embed.html" title="Water heater age by serial number" width="100%" height="640" style="border:0" loading="lazy"></iframe>`;
+const data = { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: "Water heater serial number decoder", description: ABOUT, url: PAGE, codeRepository: "https://github.com/founden-bot/water-heater-serial-decoder", programmingLanguage: "JavaScript", license: "https://opensource.org/license/mit", author: { "@type": "Organization", name: "WaterDamageRepair.Now", url: SITE } };
+
+writeFileSync("index.html", `${head(TITLE, `<meta name="description" content="${esc(ABOUT)}">
+<link rel="canonical" href="${PAGE}">
+<meta property="og:title" content="${esc(TITLE)}">
+<meta property="og:description" content="${esc(ABOUT)}">
+<meta property="og:url" content="${PAGE}">
+<script type="application/ld+json">${JSON.stringify(data)}</script>
+`)}
+<body>
+<header><div class="in"><img src="icon.svg" alt="" width="28" height="28">Water heater serial number decoder</div></header>
+<main>
+<h1>How old is your water heater?</h1>
+<p>Its serial number holds the month it was made. Pick the brand, type the number and read its age.</p>
+${checker}
+<p>Past 10 years, or leaking? ${next("/plumbing", "What a repair or a new heater costs, and a plumber's number")}, for US homes.</p>
+<h2>Every brand's date code</h2>
+<p>An example of each kind of serial number, the date it gives, and how to read it by hand.</p>
+<p class="pills">${HEATER_BRANDS.map((b) => `<a class="pill" href="#${b.slug}">${esc(b.name)}</a>`).join(" ")}</p>
+${HEATER_BRANDS.map(section).join("\n")}
+<h2>How long a water heater lasts</h2>
+<p>A tank usually lasts 6 to 12 years (InterNACHI). Leaks get much more likely from year five, and three out of four fail before they are 12 (Connecticut Insurance Department). A gas tankless heater can reach 20 years with a yearly service (Amica).</p>
+<p>${next("/tools/water-heater-warranty", "See when the maker's warranty ends")}, from the same serial number.</p>
+<h2>Put the checker on your own site</h2>
+<p>Home inspectors, plumbers and property managers can use it free. It sets no cookie and sends the serial number nowhere.</p>
+<pre>${esc(EMBED)}</pre>
+<p>Or take the code: <a href="https://github.com/founden-bot/water-heater-serial-decoder">decoder.js on GitHub</a>, MIT licence, no dependencies, with every charted serial number as a test.</p>
+<h2>Where the codes come from</h2>
+<p>InterNACHI's dating chart, Energy Trust of Oregon's decoder for contractors, the Building Intelligence Center's page for each brand, and the makers' own pages, read on December 23, 2026. A code is here only where a chart shows a serial number of it. Where one can mean two dates, the checker says both or gives the year alone.</p>
+</main>
+<footer><div class="in">Made by <a href="${SITE}">WaterDamageRepair.Now</a>, a guide to what home water damage costs. It is not connected with any of these makers, and may earn money when a visitor to its site calls a plumber.</div></footer>
+<script type="module" src="tool.js"></script>
+</body>
+</html>
+`);
+
+writeFileSync("embed.html", `${head("Water heater age by serial number", `<meta name="robots" content="noindex">\n<link rel="canonical" href="${PAGE}">\n`)}
+<body>
+<main>
+${checker}
+<p class="quiet"><a href="${SITE}/plumbing" target="_blank" rel="noopener">What a repair or a new heater costs</a>. Checker by <a href="${PAGE}" target="_blank" rel="noopener">WaterDamageRepair.Now</a>, free to use.</p>
+</main>
+<script type="module" src="tool.js"></script>
+</body>
+</html>
+`);
+
+writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${PAGE}</loc><lastmod>${now.toISOString().slice(0, 10)}</lastmod></url></urlset>\n`);
+
+const mdLetters = (b) => {
+  const c = LETTERS[b.slug];
+  if (!c) return "";
+  const m = monthLetters(c.months).map((x) => `${x.letter} ${x.month}`).join(", ");
+  return (c.years ? `\nYear letters (the ${c.order[1]} letter): ${c.years.map((y) => `${y.letter} ${[...y.years].reverse().join("/")}`).join(", ")}.\n` : "") + `\nMonth letters${c.years ? ` (the ${c.order[0]} letter)` : ""}: ${m}.\n`;
+};
+writeFileSync("README.md", `# Water heater serial number decoder
+
+How old a water heater is, from its serial number. The date codes of ${HEATER_BRANDS.length} US brands (${list(HEATER_BRANDS.map((b) => b.name))}) and the ${STORE_BRAND_COUNT} store brands that carry them.
+
+**[Use the checker](${PAGE})**: pick the brand, type the serial number, see the month it was made. The number stays in your browser.
+
+## Use the code
+
+One file, no dependencies, for a browser or Node:
+
+\`\`\`js
+import { heaterBrand, readSerial, madeWords, ageWords } from "./decoder.js";
+
+const today = { year: 2026, month: 12 };
+const answer = readSerial(heaterBrand("bradford-white"), "MF12345678", today);
+if (answer.kind === "made") {
+  answer.dates.map(madeWords);               // ["June 2015"]
+  answer.dates.map((d) => ageWords(d, today)); // ["11 years old"]
+}
+\`\`\`
+
+\`readSerial\` never guesses. Where a code can mean two dates it returns both, or the year alone; where a number holds no date it says \`unread\`. Run the tests with \`node --test\`: every serial number the published charts print is one.
+
+## Put the checker on your site
+
+\`\`\`html
+${EMBED}
+\`\`\`
+
+## The date codes
+
+${HEATER_BRANDS.map((b) => `### ${b.name}
+
+| Example | Made in | Used | How to read it |
+|---|---|---|---|
+${b.formats.map((f) => `| \`${f.example}\` | ${made(b, f.example)} | ${f.when} | ${f.how} |`).join("\n")}
+${mdLetters(b)}${storesOf(b.slug).length ? `\nAlso on ${list(storesOf(b.slug))}.\n` : ""}`).join("\n")}
+## Where the codes come from
+
+InterNACHI's dating chart, Energy Trust of Oregon's serial decoder for contractors, the Building Intelligence Center's page for each brand, and the makers' own pages for A. O. Smith and GE Appliances, read on 23 December 2026. A code is here only where a chart shows a serial number of it. Found one that reads wrong? Open an issue with the serial number and the date on the label.
+
+## Who made it
+
+[WaterDamageRepair.Now](${SITE}), a guide to what home water damage costs. It is not connected with any of these makers. MIT licence.
+`);
+console.log("written");

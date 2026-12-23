@@ -1,0 +1,45 @@
+// The age checker on index.html and embed.html. The serial number is read here, in the browser: it is never sent or kept.
+import { BAND_WORDS, HEATER_BRANDS, STORE_BRANDS, ageBand, ageWords, heaterBrand, madeWords, monthsOld, readSerial } from "./decoder.js";
+
+const form = document.querySelector("#checker"), result = document.querySelector("#result"), serial = document.querySelector("#serial");
+const brands = document.querySelector("#brands"), store = document.querySelector("#store"), stores = document.querySelector("#stores");
+const NAMES = STORE_BRANDS.flatMap(({ code, names }) => names.map((name) => ({ name, code }))).sort((a, b) => a.name.localeCompare(b.name));
+let chosen = null;
+
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+const choose = (code, name) => {
+  chosen = { code, name };
+  for (const b of document.querySelectorAll("[data-brand]")) b.setAttribute("aria-pressed", String(b.dataset.brand === name));
+  serial.placeholder = heaterBrand(code).typical;
+  if (serial.value.trim()) answer();
+};
+const pill = (code, name) => {
+  const b = el("button", "pill", name);
+  b.type = "button"; b.dataset.brand = name; b.setAttribute("aria-pressed", String(chosen?.name === name));
+  b.addEventListener("click", () => choose(code, name));
+  return b;
+};
+for (const b of [...HEATER_BRANDS].sort((a, b) => a.name.localeCompare(b.name))) brands.append(pill(b.slug, b.name));
+store.addEventListener("input", () => {
+  const q = store.value.trim().toLowerCase();
+  stores.replaceChildren(...(q ? NAMES.filter((n) => n.name.toLowerCase().includes(q)).slice(0, 8).map((n) => pill(n.code, n.name)) : []));
+  if (q && !stores.children.length) stores.append(el("span", "quiet", "Not in the list. Its label often names the maker."));
+});
+
+function answer() {
+  result.replaceChildren(); result.hidden = false;
+  if (!chosen) { result.append(el("p", "strong", "Choose the brand first.")); return; }
+  const now = new Date(), today = { year: now.getFullYear(), month: now.getMonth() + 1 };
+  const brand = heaterBrand(chosen.code), read = readSerial(brand, serial.value, today);
+  if (read.kind !== "made") {
+    result.append(el("p", "strong", read.why === "short" ? "Type the whole serial number." : `This does not look like a ${chosen.name} serial number.`),
+      el("p", "quiet", "Copy it from the label on the side of the tank, from the line marked Serial, not Model. Letters matter too."));
+    return;
+  }
+  const band = BAND_WORDS[read.tankless ? "tankless" : "tank"][ageBand(monthsOld(read.dates[0], today), read.tankless)];
+  result.append(el("p", "made", `Made in ${read.dates.map(madeWords).join(" or ")}`),
+    el("p", "strong", read.dates.map((d) => ageWords(d, today)).join(", or ")), el("p", "band", band.title), el("p", null, band.body), el("p", "quiet", read.format.how));
+}
+form.addEventListener("submit", (e) => { e.preventDefault(); answer(); });
+const asked = new URLSearchParams(location.search).get("brand") ?? location.hash.slice(1);
+if (heaterBrand(asked)) choose(asked, heaterBrand(asked).name);

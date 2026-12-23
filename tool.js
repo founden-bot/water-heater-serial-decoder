@@ -1,9 +1,11 @@
 // The age checker on index.html and embed.html. The serial number is read here, in the browser: it is never sent or kept.
 import { BAND_WORDS, HEATER_BRANDS, STORE_BRANDS, ageBand, ageWords, heaterBrand, madeWords, monthsOld, readSerial } from "./decoder.js";
+import { countedWords, endWords, warrantyEnds, warrantyOf, warrantyVerdict } from "./warranty.js";
 
 const form = document.querySelector("#checker"), result = document.querySelector("#result"), serial = document.querySelector("#serial");
 const brands = document.querySelector("#brands"), store = document.querySelector("#store"), stores = document.querySelector("#stores");
 const only = document.body.dataset.brand; // a page about one brand asks for the serial number alone
+const warrantyFirst = document.body.dataset.focus === "warranty";
 const NAMES = STORE_BRANDS.flatMap(({ code, names }) => names.map((name) => ({ name, code }))).sort((a, b) => a.name.localeCompare(b.name));
 let chosen = null;
 
@@ -38,8 +40,18 @@ function answer() {
     return;
   }
   const band = BAND_WORDS[read.tankless ? "tankless" : "tank"][ageBand(monthsOld(read.dates[0], today), read.tankless)];
-  result.append(el("p", "made", `Made in ${read.dates.map(madeWords).join(" or ")}`),
-    el("p", "strong", read.dates.map((d) => ageWords(d, today)).join(", or ")), el("p", "band", band.title), el("p", null, band.body), el("p", "quiet", read.format.how));
+  const made = [el("p", "made", `Made in ${read.dates.map(madeWords).join(" or ")}`), el("p", "strong", read.dates.map((d) => ageWords(d, today)).join(", or "))];
+  const age = [el("p", "band", band.title), el("p", null, band.body), el("p", "quiet", read.format.how)];
+  // A store brand carries its maker's date code, but its warranty is the store's or the maker's own: no years are worked out for it.
+  const maker = chosen.name === brand.name ? warrantyOf(brand.slug) : undefined;
+  const ends = maker ? warrantyEnds(maker, read.dates[0], today, !!read.tankless) : [];
+  const warranty = [];
+  if (ends.length) {
+    const rows = el("ul", "ends");
+    for (const e of ends) { const li = el("li"); li.append(el("span", null, `${e.years}-year ${read.tankless ? "heat exchanger" : "tank"} warranty`), el("span", e.ended ? "over" : "runs", endWords(e))); rows.append(li); }
+    warranty.push(el("p", "band", warrantyVerdict(ends)), rows, el("p", "quiet", `${countedWords(maker)} Only ${maker.name} can say for sure: ${[maker.check === maker.name ? "" : maker.check, maker.phone].filter(Boolean).join(", ")}.`));
+  }
+  result.append(...made, ...(warrantyFirst ? [...warranty, el("p", "quiet", read.format.how)] : [...age, ...warranty]));
 }
 form.addEventListener("submit", (e) => { e.preventDefault(); answer(); });
 const asked = only ?? new URLSearchParams(location.search).get("brand");

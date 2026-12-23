@@ -1,6 +1,7 @@
 // Writes index.html, a page per brand, embed.html, README.md and sitemap.xml from decoder.js, so the pages and the code can never disagree. Run: node build.mjs
 import { writeFileSync } from "node:fs";
 import { HEATER_BRANDS, STORE_BRANDS, STORE_BRAND_COUNT, bradfordYears, geYears, madeWords, monthLetters, readSerial, rinnaiYears } from "./decoder.js";
+import { MAKER_WARRANTIES, countedWords, endWords, ownerWords, warrantyEnds } from "./warranty.js";
 
 const now = new Date(), TODAY = { year: now.getFullYear(), month: now.getMonth() + 1 };
 const PAGE = "https://founden-bot.github.io/water-heater-serial-decoder/", SITE = "https://waterdamagerepair.now";
@@ -28,9 +29,9 @@ const checker = `<form id="checker" class="card" autocomplete="off">
   <div class="row"><input id="serial" type="text" autocapitalize="characters" spellcheck="false" placeholder="RHLN0106534307"><button type="submit">Show its age</button></div>
   <div id="result" aria-live="polite" hidden></div>
 </form>`;
-const oneBrand = (b) => `<form id="checker" class="card" autocomplete="off">
+const oneBrand = (b, button = "Show its age") => `<form id="checker" class="card" autocomplete="off">
   <label for="serial">The serial number on its label, with its letters. It stays in your browser.</label>
-  <div class="row"><input id="serial" type="text" autocapitalize="characters" spellcheck="false" placeholder="${esc(b.typical)}"><button type="submit">Show its age</button></div>
+  <div class="row"><input id="serial" type="text" autocapitalize="characters" spellcheck="false" placeholder="${esc(b.typical)}"><button type="submit">${button}</button></div>
   <div id="result" aria-live="polite" hidden></div>
   <p class="quiet">Another brand? <a href="index.html">Check any of ${HEATER_BRANDS.length} brands</a></p>
 </form>`;
@@ -115,7 +116,8 @@ ${STORE_BRANDS.map(({ code, names }) => `<li><a href="${code}.html">${esc(HEATER
 </ul>
 <h2>How long a water heater lasts</h2>
 <p>A tank usually lasts 6 to 12 years (InterNACHI). Leaks get much more likely from year five, and three out of four fail before they are 12 (Connecticut Insurance Department). A gas tankless heater can reach 20 years with a yearly service (Amica).</p>
-<p>${next("/tools/water-heater-warranty", "See when the maker's warranty ends")}, from the same serial number.</p>
+<h2>When its warranty ends</h2>
+<p>For six makers the checker also says when the warranty ends, counted the way the maker counts it: ${MAKER_WARRANTIES.map((m) => `<a href="${m.slug}-warranty.html">${esc(m.name)}</a>`).join(", ")}.</p>
 <h2>Put the checker on your own site</h2>
 <p>Home inspectors, plumbers and property managers can use it free. It sets no cookie and sends the serial number nowhere.</p>
 <pre>${esc(EMBED)}</pre>
@@ -129,7 +131,7 @@ ${STORE_BRANDS.map(({ code, names }) => `<li><a href="${code}.html">${esc(HEATER
 </html>
 `);
 
-const WARRANTY = ["rheem", "bradford-white", "a-o-smith", "state", "rinnai", "navien"];
+const warrantyPage = (slug) => (MAKER_WARRANTIES.some((m) => m.slug === slug) ? `${slug}-warranty.html` : null);
 const the = (name) => (/^[AEIO]/.test(name) ? "an" : "a") + " " + name;
 for (const b of HEATER_BRANDS) {
   const title = `${b.name} Water Heater Age by Serial Number: Date Code Chart`;
@@ -146,7 +148,7 @@ for (const b of HEATER_BRANDS) {
 <h1>How old is your ${esc(b.name)} water heater?</h1>
 <p>Its serial number holds the date it was made. ${esc(b.typical)}, for one, is ${esc(made(b, b.typical))}.</p>
 ${oneBrand(b)}
-<p>Past 10 years, or leaking? ${next("/plumbing", "What a repair or a new heater costs, and a plumber's number")}, for US homes.${WARRANTY.includes(b.slug) ? ` Still young? ${next(`/tools/water-heater-warranty/${b.slug}`, `See when ${b.name}'s warranty ends`)}.` : ""}</p>
+<p>Past 10 years, or leaking? ${next("/plumbing", "What a repair or a new heater costs, and a plumber's number")}, for US homes.${warrantyPage(b.slug) ? ` Still young? <a href="${warrantyPage(b.slug)}">How the ${esc(b.name)} warranty works</a>.` : ""}</p>
 <h2>How to read ${esc(the(b.name))} serial number</h2>
 ${codes(b)}
 ${storesOf(b.slug).length ? `<p>The same codes are on ${esc(list(storesOf(b.slug)))}.</p>` : ""}
@@ -164,6 +166,48 @@ ${charts(b)}
 `);
 }
 
+/** One warranty page per maker whose own form was read. */
+for (const m of MAKER_WARRANTIES) {
+  const brand = HEATER_BRANDS.find((b) => b.slug === m.slug), tankless = !m.lengths.tank, main = tankless ? "Heat exchanger" : "Tank";
+  const sold = { year: TODAY.year - 8, month: 6 }, ends = warrantyEnds(m, sold, TODAY, tankless);
+  const title = `${m.name} Water Heater Warranty Check by Serial Number`;
+  const about = `Type the serial number to see when ${the(m.name)} water heater's warranty ends. Years for the ${main.toLowerCase()}, parts and labor, and whether a later owner is covered.`;
+  const example = `One made in ${madeWords(sold)}: ${list(ends.map((e) => `the ${e.years}-year warranty ${e.ended ? "ended in" : "runs to"} ${madeWords(e.end)}`))}.`;
+  writeFileSync(`${m.slug}-warranty.html`, `${head(title, `<meta name="description" content="${esc(about)}">
+<link rel="canonical" href="${PAGE}${m.slug}-warranty.html">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(about)}">
+<meta property="og:url" content="${PAGE}${m.slug}-warranty.html">
+`)}
+<body data-brand="${m.slug}" data-focus="warranty">
+<header><div class="in"><img src="icon.svg" alt="" width="28" height="28"><a class="home" href="index.html">Water heater serial number decoder</a></div></header>
+<main>
+<h1>Is your ${esc(m.name)} water heater still under warranty?</h1>
+<p>Its serial number says when it was made, and ${esc(m.name)}'s own form says how many years it is covered. This is not ${esc(m.name)}.</p>
+${oneBrand(brand, "Check it")}
+<p>Warranty over? ${next("/plumbing", "What a repair or a new heater costs, and a plumber's number")}, for US homes.</p>
+<h2>How the ${esc(m.name)} warranty counts</h2>
+<p>${esc(countedWords(m))}</p>
+<p>${esc(example)}</p>
+<p>${esc(ownerWords(m).line)}</p>
+<h2>Years by kind of heater</h2>
+<ul class="code">
+${m.terms.map((t) => `<li><p class="strong">${esc(t.heater)}</p><p>${tankless || /tankless/i.test(t.heater) ? "Heat exchanger" : "Tank"} ${t.main} years. Parts ${t.parts} ${t.parts === 1 ? "year" : "years"}. Labor: ${esc(t.labor === "Not paid" ? "not paid" : t.labor.toLowerCase())}.</p></li>`).join("\n")}
+</ul>
+<p class="quiet">From ${esc(m.name)}'s own forms for homes in the United States, read on December 23, 2026. Your own certificate decides.</p>
+<h2>Ask ${esc(m.name)} itself</h2>
+<p>Only the maker can say whether one heater is covered: ${esc([m.check === m.name ? "" : m.check, m.phone].filter(Boolean).join(", "))}. Have the serial number and the model number at hand.</p>
+<p><a href="${m.slug}.html">How to read the ${esc(m.name)} serial number</a></p>
+<h2>Other makers' warranties</h2>
+<p class="pills">${MAKER_WARRANTIES.filter((o) => o !== m).map((o) => `<a class="pill" href="${o.slug}-warranty.html">${esc(o.name)}</a>`).join(" ")}</p>
+</main>
+<footer><div class="in">Made by <a href="${SITE}">WaterDamageRepair.Now</a>, a guide to what home water damage costs. It is not connected with ${esc(m.name)}, and may earn money when a visitor to its site calls a plumber.</div></footer>
+<script type="module" src="tool.js"></script>
+</body>
+</html>
+`);
+}
+
 writeFileSync("embed.html", `${head("Water heater age by serial number", `<meta name="robots" content="noindex">\n<link rel="canonical" href="${PAGE}">\n`)}
 <body>
 <main>
@@ -175,7 +219,7 @@ ${checker}
 </html>
 `);
 
-writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["", ...HEATER_BRANDS.map((b) => `${b.slug}.html`)].map((p) => `<url><loc>${PAGE}${p}</loc><lastmod>${now.toISOString().slice(0, 10)}</lastmod></url>`).join("")}</urlset>\n`);
+writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["", ...HEATER_BRANDS.map((b) => `${b.slug}.html`), ...MAKER_WARRANTIES.map((m) => `${m.slug}-warranty.html`)].map((p) => `<url><loc>${PAGE}${p}</loc><lastmod>${now.toISOString().slice(0, 10)}</lastmod></url>`).join("")}</urlset>\n`);
 
 const mdLetters = (b) => {
   const c = LETTERS[b.slug];
@@ -205,6 +249,17 @@ if (answer.kind === "made") {
 \`\`\`
 
 \`readSerial\` never guesses. Where a code can mean two dates it returns both, or the year alone; where a number holds no date it says \`unread\`. Run the tests with \`node --test\`: every serial number the published charts print is one.
+
+## When the warranty ends
+
+\`warranty.js\` counts the end of the maker's warranty from the same date, for ${list(MAKER_WARRANTIES.map((m) => m.name))}, each from its own form for US homes:
+
+\`\`\`js
+import { warrantyOf, warrantyEnds, endWords } from "./warranty.js";
+
+warrantyEnds(warrantyOf("rheem"), { year: 2018, month: 6 }, today, false).map(endWords);
+// 6, 10 and 12-year tanks: ["Ended September 2024", "Runs to September 2028", "Runs to September 2030"]
+\`\`\`
 
 ## Put the checker on your site
 

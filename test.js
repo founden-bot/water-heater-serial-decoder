@@ -37,3 +37,16 @@ test("never gives a date that has not come yet", () => assert.equal(read("a-o-sm
 test("reads a number however it is typed", () => assert.equal(read("state", "  c05 123-456 "), "March 2005"));
 test("refuses what holds no date", () => assert.equal(read("rheem", "HELLO WORLD"), "unknown"));
 test("says its age", () => assert.equal(ageWords({ year: 2018, week: 36 }, TODAY), "8 years old"));
+
+const { endWords, makerWarranty, warrantyEnds, warrantyOf, warrantyVerdict } = await import("./warranty.js");
+const ends = (brand, serial) => { const r = readSerial(heaterBrand(brand), serial, TODAY); return warrantyEnds(warrantyOf(brand), r.dates[0], TODAY, r.tankless); };
+test("Rheem and Ruud: the month made plus 90 days", () => {
+  assert.deepEqual(ends("rheem", "RHUNM181401735").map(endWords), ["Ended August 2020", "Ended August 2024", "Ended August 2026"]);
+  assert.equal(warrantyVerdict(ends("ruud", "RU0820B10488")), "Depends on which warranty it was sold with");
+});
+test("A. O. Smith and State add nothing", () => assert.deepEqual(ends("a-o-smith", "1836111786352").map(endWords), ["Ended September 2024", "Runs to September 2028"]));
+test("still runs in the month it ends", () => {
+  assert.equal(warrantyEnds(makerWarranty("state"), { year: 2020, month: 12 }, TODAY, false)[0].ended, false);
+  assert.equal(warrantyEnds(makerWarranty("state"), { year: 2020, month: 11 }, TODAY, false)[0].ended, true);
+});
+test("no years for a maker whose form was not read", () => assert.equal(warrantyOf("kenmore"), undefined));

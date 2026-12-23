@@ -33,3 +33,4 @@ footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 20px 0 40
 .home { color: inherit; text-decoration: none; }
 .years { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } .years b { width: 3.4em; }
 a.pill { display: inline-flex; align-items: center; text-decoration: none; }
+.ends { list-style: none; padding: 0; margin: 8px 0; } .ends li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 6px 0; border-top: 1px solid var(--line); } .ends .runs { font-weight: 600; }

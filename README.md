@@ -21,6 +21,17 @@ if (answer.kind === "made") {
 
 `readSerial` never guesses. Where a code can mean two dates it returns both, or the year alone; where a number holds no date it says `unread`. Run the tests with `node --test`: every serial number the published charts print is one.
 
+## When the warranty ends
+
+`warranty.js` counts the end of the maker's warranty from the same date, for Rheem, Bradford White, A. O. Smith, State, Rinnai and Navien, each from its own form for US homes:
+
+```js
+import { warrantyOf, warrantyEnds, endWords } from "./warranty.js";
+
+warrantyEnds(warrantyOf("rheem"), { year: 2018, month: 6 }, today, false).map(endWords);
+// 6, 10 and 12-year tanks: ["Ended September 2024", "Runs to September 2028", "Runs to September 2030"]
+```
+
 ## Put the checker on your site
 
 ```html

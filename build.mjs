@@ -95,6 +95,10 @@ writeFileSync("index.html", `${head(TITLE, `<meta name="description" content="${
 <meta property="og:title" content="${esc(TITLE)}">
 <meta property="og:description" content="${esc(ABOUT)}">
 <meta property="og:url" content="${PAGE}">
+<meta property="og:image" content="${PAGE}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(data)}</script>
 `)}
 <body>
@@ -141,6 +145,10 @@ for (const b of HEATER_BRANDS) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(about)}">
 <meta property="og:url" content="${PAGE}${b.slug}.html">
+<meta property="og:image" content="${PAGE}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 `)}
 <body data-brand="${b.slug}">
 <header><div class="in"><img src="icon.svg" alt="" width="28" height="28"><a class="home" href="index.html">Water heater serial number decoder</a></div></header>
@@ -178,6 +186,10 @@ for (const m of MAKER_WARRANTIES) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(about)}">
 <meta property="og:url" content="${PAGE}${m.slug}-warranty.html">
+<meta property="og:image" content="${PAGE}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 `)}
 <body data-brand="${m.slug}" data-focus="warranty">
 <header><div class="in"><img src="icon.svg" alt="" width="28" height="28"><a class="home" href="index.html">Water heater serial number decoder</a></div></header>
